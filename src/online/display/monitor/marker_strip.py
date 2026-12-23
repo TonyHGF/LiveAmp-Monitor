@@ -57,7 +57,21 @@ class MarkerStrip(pg.PlotWidget):
         while len(self._labels) < len(markers):
             self._labels.append(self._new_label())
         for item, (x, label), lane in zip(self._labels, markers, lanes):
-            item.setText(label)
+            # At the moment of entry the text would extend past the right edge.
+            # Keep the stem on the real time and anchor its text inward.
+            left, right = self.getPlotItem().viewRange()[0]
+            item.setAnchor(
+                (
+                    1.0
+                    if x > right - (right - left) * 0.20
+                    else 0.0
+                    if x < left + (right - left) * 0.20
+                    else 0.5,
+                    0,
+                )
+            )
+            item.setText(label if len(label) <= 35 else label[:34] + "…")
+            item.setToolTip(label)
             item.setPos(x, LABEL_TOP_Y - lane)
             item.setVisible(True)
         for item in self._labels[len(markers) :]:

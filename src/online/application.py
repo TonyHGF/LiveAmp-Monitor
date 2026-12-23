@@ -1,4 +1,4 @@
-"""Set up one read-only monitor session, with settings local to this user."""
+"""Set up one EEG monitor with optional recording and per-user preferences."""
 
 import hashlib
 import sys
@@ -125,6 +125,11 @@ def build_window(root, folder, cap, demo, language):
 
 def check_window(window):
     """Exercise the actual timers, trace data and scalp maps without a device."""
+    import csv
+
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+
     session = window._session
     data, times = session.eeg(5, raw=False)
     if len(times) < 1200 or data.shape != (len(times), 16) or not session.markers(10):
@@ -135,8 +140,29 @@ def check_window(window):
         raise RuntimeError("The scalp maps did not render.")
     if window.grab().isNull() or not window._power._panels[0]._curve.xData.size:
         raise RuntimeError("The monitor did not render.")
+    # Self-test sessions use a temporary settings directory and synthetic data.
+    bar = window._record_bar
+    bar.record_button.click()
+    bar.mark_button.click()
+    bar.editor.setText("test")
+    QTest.qWait(150)
+    QTest.keyClick(bar.editor, Qt.Key_Return)
+    bar.record_button.click()
+    for _ in range(50):
+        if not session.capture.active:
+            break
+        QTest.qWait(20)
+    if session.capture.active or session.capture.last_folder is None:
+        raise RuntimeError("The demo recording could not finish.")
+    event_file = next(session.capture.last_folder.glob("*.csv"))
+    with event_file.open(encoding="utf-8", newline="") as events:
+        (event,) = list(csv.DictReader(events))
+    if event["status"] != "aligned" or event["description"] != "test":
+        raise RuntimeError("The demo Enter marker did not match a sample.")
     if sys.stdout:
-        print("PASS: picker, demo, 16 EEG channels, markers, power, both scalp maps.")
+        print(
+            "PASS: picker, demo, 16 EEG channels, power, both maps, recording and Enter marker."
+        )
     window.close()
 
 
@@ -175,6 +201,10 @@ def run(root, folder, report_failure, demo=False, self_test=False):
     else:
         window.showMaximized()
     result = app.exec()
+    # The last Qt window can also be closed by the OS or a fatal slot error.
+    session = window._session
+    if session.capture.active:
+        session.capture.finish(interrupted=True)
     if not self_test:
         preference.write_text(window._language, encoding="utf8")
     return result
