@@ -1,0 +1,20 @@
+LiveAmp Monitor {version}    |    Windows x64
+
+Extract the complete ZIP, then double-click LiveAmp-Monitor.exe.
+Keep app and runtime next to the launcher. Python is included.
+
+Try "Open demo" to view synthetic EEG without a device.
+For live data, start the amplifier's LSL connector and click Link.
+Choose Scan LSL, select your EEG stream, verify the labels and the
+physical input order, check the confirmation box and click Start monitor.
+The example layout may differ from your cap. This viewer does not record EEG.
+
+解压整个 ZIP，双击 LiveAmp-Monitor.exe。请将 app、runtime 两个目录与程序保存在一起。
+可直接点击“打开模拟演示”查看合成脑电，无需设备。
+使用真机时，在 LiveAmp 连接器中点击 Link，再点“扫描 LSL”，选中脑电流。
+按实际接线核对标签和电极顺序，勾选确认，点击“启动监视器”。
+示例布局只供参考。监视器不保存原始脑电。
+
+Guide / 使用说明    https://github.com/TonyHGF/LiveAmp-Monitor
+User settings / 用户设置    %LOCALAPPDATA%\LiveAmp-Monitor
+Component licenses / 组件许可    runtime\THIRD_PARTY.md

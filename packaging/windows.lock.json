@@ -1,0 +1,72 @@
+[
+  {
+    "file": "python-3.14.11-embed-amd64.zip",
+    "url": "https://www.python.org/ftp/python/3.14.11/python-3.14.11-embed-amd64.zip",
+    "sha256": "52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964"
+  },
+  {
+    "file": "colorama-0.4.6-py2.py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/d1/d6/3965ed04c63042e047cb6a3e6ed1a63a35087b6a609aa3a15ed8ac56c221/colorama-0.4.6-py2.py3-none-any.whl",
+    "sha256": "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6"
+  },
+  {
+    "file": "numpy-2.5.5-cp314-cp314-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/74/e2/494516771374b43060c1b778b371cba53d576abd3aee1275eecd73896e3b/numpy-2.5.5-cp314-cp314-win_amd64.whl",
+    "sha256": "20145b11776d2f7570cd61351b156a51d3a341822282095baa819d87272bc710"
+  },
+  {
+    "file": "pylsl-1.19.1-py3-none-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/d4/43/c1c309a43423e2e2e733589b5a1cf3e7ad08875d6a37bcde7436dddf4c2c/pylsl-1.19.1-py3-none-win_amd64.whl",
+    "sha256": "f9712bc0242024d422cc57466e8e69123178836a928464c7b66a06d7508e642c"
+  },
+  {
+    "file": "pyqtgraph-0.14.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/32/36/4c242f81fdcbfa4fb62a5645f6af79191f4097a0577bd5460c24f19cc4ef/pyqtgraph-0.14.0-py3-none-any.whl",
+    "sha256": "7abb7c3e17362add64f8711b474dffac5e7b0e9245abdf992e9a44119b7aa4f5"
+  },
+  {
+    "file": "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/6f/f0/8db372b4730d9a847edd7c1007f23a468e5ee529a322a2e7d26fc788186f/pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
+    "sha256": "b5b31abbf2d5c64e8b756d81b198744ef62b0a3c47f0e33ca87523fdd369a9ea"
+  },
+  {
+    "file": "pyyaml-6.0.4-cp314-cp314-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/b4/b5/e5cf6ca786f8a5b9bd91e01fe8f2113300bc5628fcfdd3ca02d271970824/pyyaml-6.0.4-cp314-cp314-win_amd64.whl",
+    "sha256": "1d2f08c122727c86f8303bb1dd45159ca1de1f2d68798e671ec46974e321008e"
+  },
+  {
+    "file": "scipy-1.18.1-cp314-cp314-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/52/94/d73da0d28f16c45bb9b0a5691b91610b0275c5ef0eb5e43c87cf2dc1bf31/scipy-1.18.1-cp314-cp314-win_amd64.whl",
+    "sha256": "78a0d7c918e74a232394117160e7e3db503377572a45bcef8826e4ab8a35feba"
+  },
+  {
+    "file": "shiboken6-6.12.1-cp310-abi3-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/d7/6e/afda9ab9c5a148af65ac154815b1a857407e35c3b9a629bf08bceb308ff2/shiboken6-6.12.1-cp310-abi3-win_amd64.whl",
+    "sha256": "2f1946526681a6b18c5cb9bc3dd40c30d1eb1e074d5ae092ab05ecdd9b50b8ff"
+  },
+  {
+    "file": "pylsl-LICENSE.txt",
+    "url": "https://raw.githubusercontent.com/labstreaminglayer/pylsl/v1.19.1/LICENSE",
+    "sha256": "472f0214ae095e9e1a3dd0121bd1d3aa9f470dcc343574d9086c4e20faa8db24"
+  },
+  {
+    "file": "liblsl-LICENSE.txt",
+    "url": "https://raw.githubusercontent.com/sccn/liblsl/a5a8101c77947da645b5dca01e972f1a0a4928db/LICENSE",
+    "sha256": "8bdb24b98360b96b74ffc982d43b2db05e8bc74cc8a1081fb3e72ab6d213fd76"
+  },
+  {
+    "file": "qtbase-src-6.12.1.zip",
+    "url": "https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtbase-everywhere-src-6.12.1.zip",
+    "sha256": "b6e3d1eeff882e75cd81b95bf73af33a1209e4f829bc3e3d4b15d938e39bf2af"
+  },
+  {
+    "file": "pyside-src-6.12.1.zip",
+    "url": "https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.12.1-src/pyside-setup-everywhere-src-6.12.1.zip",
+    "sha256": "caf0ce32dc884bd9da97b1d66a2a98a33b2d5dea0dfaf5fc8994e2719db79d9e"
+  },
+  {
+    "file": "qtsvg-src-6.12.1.zip",
+    "url": "https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtsvg-everywhere-src-6.12.1.zip",
+    "sha256": "384c9d4c237929be99baec19480cdf4f92554b0d489180659a1886d4ec1c1d83"
+  }
+]
