@@ -2,7 +2,7 @@
 
 **[Download for Windows x64](https://github.com/TonyHGF/LiveAmp-Monitor/releases/latest/download/LiveAmp-Monitor-Windows-x64.zip)** · [中文使用说明](README.zh-CN.md) · [Releases and checksums](https://github.com/TonyHGF/LiveAmp-Monitor/releases/latest)
 
-View live EEG, event markers, scalp maps and band power from a Lab Streaming Layer (LSL) stream. The Windows ZIP includes Python, Qt and liblsl. You can try the full display offline before connecting an amplifier.
+Monitor and record EEG from a Lab Streaming Layer (LSL) stream. View live traces, scalp maps and band power. **Type a label in advance and press Enter at the event** to place a marker. The Windows ZIP includes Python, Qt and liblsl. Try the full display and recording workflow offline before connecting an amplifier.
 
 ![Monitor showing 16 generated EEG channels, two scalp maps, event times and six band-power traces](docs/monitor.png)
 
@@ -36,6 +36,23 @@ The monitor reads an existing LSL stream. For a physical amplifier, set up its d
 
 The 16-channel layout is an example. In that layout input 6 is C3 and input 14 is C4. Your wiring may differ even at the same channel count. A numbered label alone cannot establish the electrode position. The display sorts traces by scalp position after mapping.
 
+## Record EEG and mark events
+
+1. Wait for incoming samples. Select **Choose folder** or use `%LOCALAPPDATA%\LiveAmp-Monitor\recordings`. Click **Start recording** and look for the red **REC** indicator. Each run gets a new folder.
+2. Select **Add marker** to focus the label field. Type a number such as `11` or a label such as `Eyes open`. Nothing is marked yet.
+3. **Press Enter when the event happens.** The editor reads the local LSL clock when Qt handles that key press. The marker appears under the trace and is saved with that timestamp. The input stays focused for the next label. Numpad Enter also works. Esc discards a draft. Empty entries, holding Enter and switching focus do not add markers.
+4. Click **Stop recording** and wait for the saved count. **Open folder** opens the current or most recent run. You can record again without restarting the monitor.
+
+For example, if you select Add marker at 10 s and press Enter at 13 s, the event is timed at 13 s. The timestamp describes the software key event. No hardware keyboard latency correction is applied. **Pause** freezes the display while recording continues. Demo recordings use the `SIMULATED_` prefix. Demo cues A and B are display examples. Only submitted labels are saved in demo mode.
+
+| File | Contents |
+| --- | --- |
+| `.vhdr`, `.eeg`, `.vmrk` | BrainVision header, raw EEG in µV and aligned events. Open the header in a compatible reader. Keep all three files together. Numbers such as `11` become `Stimulus,S 11` and text becomes a UTF-8 comment. |
+| `.timestamps` | One little-endian float64 LSL timestamp in seconds per multichannel sample. EEG is stored as time-major little-endian float32 values in the selected input order, before any display filtering. |
+| `.csv` | Event time (`lsl_time`), manual wall time, code, original label, one-based EEG position, source, alignment status, sample time and difference in milliseconds. External markers retain their own LSL time. |
+
+For each event the recorder finds the first actual sample at or after its LSL time. `sample_delay_ms` reports the difference between those timestamps. A large value can indicate a gap. Stop and window close allow up to two seconds for final samples to arrive. If no matching sample arrives the event stays in the CSV as `unmatched` with a blank position and is omitted from the BrainVision marker file. Check the CSV and timestamps if the monitor reports an incomplete recording.
+
 ## Read the display
 
 On shorter windows, use the **EEG**, **Power** and **Outputs** tabs. Larger windows show all panels together. **Pause** freezes the plots while input and quality checks continue.
@@ -49,7 +66,7 @@ On shorter windows, use the **EEG**, **Power** and **Outputs** tabs. Larger wind
 | Power | Each panel can show a time trace or a spectrum. Defaults cover 8–13 Hz and 13–30 Hz. Power uses 1-second windows every 0.1 seconds. |
 | Outputs | Inspect stream state, markers, flat or noisy electrodes, line noise, signal gaps and other warnings. Hover over the log filename to see its path. |
 
-Dots mark the measured channels included in a map. Other 10-10 positions enter the interpolation at 0 dB. A map needs at least three valid channels. The monitor does not measure impedance or record raw EEG. Use a separate recorder if you need a recording.
+Dots mark the measured channels included in a map. Other 10-10 positions enter the interpolation at 0 dB. A map needs at least three valid channels. Use your amplifier software to check impedance before streaming.
 
 ## Stream settings and troubleshooting
 
@@ -59,7 +76,7 @@ Dots mark the measured channels included in a map. Other 10-10 positions enter t
 - **No samples arriving** — Check amplifier power, the wireless link and the connector. If you restart the publisher and samples do not resume, close the monitor and rescan.
 - **Event markers** — Optional single-channel string streams use LSL type `Markers`. The default names are `th-bp-markers` and `th-bp-app-markers`. Edit the names and code descriptions in `app\configs\markers.yaml` in the portable build and restart. EEG works without markers.
 
-Preferences, the last live mapping and diagnostic logs are under `%LOCALAPPDATA%\LiveAmp-Monitor`. Logs can include stream names and marker text. Check them before sharing. Closing the app and renaming that settings folder resets local choices. To update, extract a new release to a fresh folder.
+Settings and logs live under `%LOCALAPPDATA%\LiveAmp-Monitor`, alongside the default recordings folder. Logs may include stream names and marker text. Keep recordings and logs private. To reset preferences, close the app and move only the INI files, `montage.yaml` and `language.txt` to a backup folder. To update, extract a new release to a fresh folder.
 
 ## For developers
 
@@ -73,7 +90,7 @@ py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-The optional `python tests/lsl_loopback.py` test publishes two short-lived synthetic LSL streams. It checks discovery, reordered labels, unit conversion, timestamps, spectra and markers. The GUI self-test and unit tests run offline.
+The optional `python tests/lsl_loopback.py` test publishes two short-lived synthetic LSL streams. It checks discovery, reordered labels, unit conversion, timestamps, spectra and markers. Run `python tests/recording_loopback.py` to verify an Enter event against the recorded timestamps and BrainVision marker position with a synthetic LSL source. The GUI self-test and unit tests run offline.
 
 To build on Windows x64, check out a release tag and run the commands below with Python 3.11+ and the Windows .NET Framework C# compiler available. The builder verifies each download against [the lock file](packaging/windows.lock.json), runs the bundled interpreter and launcher checks, and writes the ZIP and checksum to `dist`.
 
