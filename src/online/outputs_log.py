@@ -18,7 +18,7 @@ def new_log_path(folder, started):
         Path such as `logs/2026-12-05_10-01-12.log`.
     """
     folder.mkdir(parents=True, exist_ok=True)
-    return folder / f"{started:%Y-%m-%d_%H-%M-%S}.log"
+    return folder / f"{started:%Y-%m-%d_%H-%M-%S_%f}.log"
 
 
 def format_line(when, target, text):

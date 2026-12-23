@@ -25,6 +25,7 @@ from analysis.features.band_power import band_power_from_psd
 
 # Imported under another name: `laplacian` is also the flag of the EEG queries.
 from analysis.preprocessing.laplacian import laplacian as laplacian_of
+from online.capture import Capture
 from online.check_stream.inspect import QualityThresholds
 from online.check_stream.watchdog import (
     STALL_KEY,
@@ -149,6 +150,7 @@ class MonitorSession:
         self._log_path = log_path
         self._log_lines: deque[str] = deque(maxlen=session["log_lines_kept"])
         self._log_count = 0
+        self.capture = Capture(self._log, self._thresholds.max_gap_s)
 
         self._stream = None
         self._processor: StreamProcessor | None = None
@@ -192,17 +194,40 @@ class MonitorSession:
         try:
             self._pull_eeg()
         except (LostError, LSLTimeoutError) as exc:
+            self.capture.finish(interrupted=True)
             self._log("stream", f"Connection lost. Searching again. {exc}")
             self._stream = self._processor = self._watchdog = None
             self._last_pushed = self._frequencies = None
             self._spans.clear()
             self._markers.clear()
             self._marker_inlets.clear()
+        self.capture.poll()
         self._trim()
 
     def close(self) -> None:
         """Write the closing log line. Called once when the window closes."""
+        self.capture.finish(interrupted=True)
         self._log("stream", "Session ended.")
+
+    def start_recording(self, parent):
+        """Start a fresh recording using the exact active input order."""
+        if self.capture.active:
+            return
+        simulated = self._demo is not None or bool(
+            getattr(self._stream, "simulated_from", None)
+        )
+        self.capture.start(parent, self.channel_names, self.status, simulated)
+
+    def manual_marker(self, timestamp, label, wall_time):
+        """Display and record the key-down timestamp supplied by the marker editor."""
+        label = label.strip()
+        if not label or self.capture.finishing:
+            return
+        if self.capture.submit(timestamp, label, wall_time, "manual"):
+            # A manually entered number need not have the meaning assigned to
+            # the same code in an external experiment.
+            self._markers.append((timestamp, label))
+            self._log("manual", f"{timestamp:.6f} s  {label}")
 
     # ----- Queries for the window ---------------------------------------------------
 
@@ -389,9 +414,7 @@ class MonitorSession:
     def markers(self, seconds: float) -> list[tuple[float, str]]:
         """Markers of the latest `seconds` as `(time, label)`, e.g. `"11 left hand start"`."""
         start = self._window_start(seconds)
-        return [
-            (t, self._marker_label(code)) for t, code in self._markers if t >= start
-        ]
+        return [(t, label) for t, label in self._markers if t >= start]
 
     def issue_spans(self, seconds: float) -> list[IssueSpan]:
         """Issue spans overlapping the latest `seconds`, including active ones."""
@@ -501,8 +524,11 @@ class MonitorSession:
                 del self._marker_inlets[name]
                 continue
             for timestamp, code in events:
-                self._markers.append((timestamp, code))
-                self._log("marker", self._marker_label(code))
+                label = self._marker_label(code)
+                self._markers.append((timestamp, label))
+                self._log("marker", label)
+                if code.strip():
+                    self.capture.submit(timestamp, code, "", "lsl:" + name)
 
     def _pull_eeg(self) -> None:
         """Pull new samples, process them, and run the stall and quality checks."""
@@ -519,9 +545,13 @@ class MonitorSession:
         if problem := self._chunk_problem(samples, timestamps):
             # A corrupt chunk is a stream problem: drop it and restart continuity.
             self._log("stream", f"Dropped {len(timestamps)} samples: {problem}")
+            self.capture.mark_gap()
             self._processor.reset()
             self._last_pushed = None
             return
+        # The display filters, Laplacian, pause and channel sorting must never
+        # affect the samples saved to disk.
+        self.capture.samples(samples, timestamps)
         windows = self._processor.push(samples, timestamps)
         self._last_pushed = float(timestamps[-1])
         if windows:
@@ -622,6 +652,10 @@ class MonitorSession:
     def _log(self, target: str, text: str) -> None:
         """Write one line to the log file and the in-memory recent lines."""
         line = format_line(datetime.now(), target, text)
-        append_lines(self._log_path, [line])
+        try:
+            append_lines(self._log_path, [line])
+        except OSError as exc:
+            # The destination may be full. Keep the in-memory warning visible.
+            line += f" (Log write failed: {exc})"
         self._log_lines.append(line)
         self._log_count += 1
