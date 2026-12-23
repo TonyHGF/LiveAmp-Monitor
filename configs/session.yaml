@@ -1,0 +1,82 @@
+wait_s: 0.5          # how long one stream search may block the monitor window
+connect_retry_s: 2.0 # how often to search again while a stream is missing
+update_s: 0.05       # how often to read new samples
+log_lines_kept: 500  # how many recent log lines the outputs panel can scroll back
+
+stream_check:
+  required_channels: []
+  rate_tolerance: 0.10
+  min_global_std_uv: 0.01
+  saturation_std_uv: 1000.0
+  saturated_fraction_limit: 0.50
+  line_band_hz: [48.0, 52.0]
+  eeg_band_hz: [1.0, 40.0]
+  max_line_to_eeg_ratio: 0.50
+  max_dc_offset_uv: 50000.0
+  flat_std_uv: 0.5
+  noisy_std_uv: 100.0
+  bridge_diff_std_uv: 0.5  # between electrodes that touch on the 10-10 grid
+  max_gap_s: 0.05
+
+watchdog:
+  stall_s: 1.0     # warn if no EEG samples arrive for this long
+  interval_s: 2.0  # how often to scan the live buffer for signal issues
+  window_s: 2.0    # duration of recent raw EEG inspected per scan
+  start_scans: 3   # an issue must be found in 3 scans in a row (about 6 s) to start
+  clear_scans: 3   # and be absent from 3 scans in a row (about 6 s) to resolve
+
+pipeline:
+  filter_hz: [1, 40]
+  notch_hz: 50    # mains frequency removed from filtered EEG; null to disable
+  notch_q: 30     # notch width = notch_hz / notch_q (about 1.7 Hz)
+  buffer_s: 30    # how much continuous raw/filtered EEG the shared buffer keeps
+  window_s: 1     # how much EEG each analysis window holds
+  step_s: 0.1
+  history_s: 60   # how long per-frame results (including the PSD) are kept
+
+# Features
+mu_power: {band: [8, 13]}
+
+# Local Laplacian: each electrode minus the mean of its direct neighbors on
+# the 10-10 grid that are on the cap (front, back, left, right). With fewer than
+# min_neighbors of them, the electrode is shown raw in Lap mode.
+laplacian:
+  min_neighbors: 2
+
+# Frequency view of the power panels.
+spectrum:
+  average_s: 2            # mean of the frames whose 1 s window lies in the last 2 s
+  view_hz: [3, 35]        # x range; very low frequencies are not of interest
+
+# Monitor window defaults. Everything here can be changed live; the last choices are
+# remembered between sessions.
+display:
+  draw_s: 0.05                # redraw interval
+  topomap_every: 2            # redraw topomaps every 2nd draw (interpolation is slower)
+  spans_s: [5, 10, 30]        # selectable time spans (at most pipeline.buffer_s)
+  default_span_s: 10
+  uv_per_div: [5, 10, 20, 50, 100, 200]
+  default_uv_per_div: 20
+  # Default power panels. channel: electrode; laplacian: show its Laplacian (C3 Lap-4, or C3 raw);
+  # band: [low Hz, high Hz] for time view; view: time or frequency.
+  power_panels:
+    - {channel: C3, laplacian: false, band: [8, 13], view: time}
+    - {channel: C4, laplacian: false, band: [8, 13], view: time}
+    - {channel: Cz, laplacian: false, band: [8, 13], view: time}
+    - {channel: C3, laplacian: false, band: [13, 30], view: time}
+    - {channel: C4, laplacian: false, band: [13, 30], view: time}
+    - {channel: Cz, laplacian: false, band: [13, 30], view: time}
+  spectrum_every: 5           # redraw frequency-view panels every 5th draw (0.25 s)
+  # Topomaps. Map A: each channel against its own
+  # past; map B: each channel against the median channel. Both in dB, centered on 0.
+  # Default map A, then map B: band [low Hz, high Hz]. Map A only: laplacian, use the
+  # channels' local Laplacians. Map B has no Laplacian (raw-fallback channels would
+  # shift its median); channels unchecked in the window are left out of it.
+  topomaps:
+    - {band: [8, 13], laplacian: false}
+    - {band: [8, 13]}
+  topomap_now_s: 2               # both maps: median band power of the frames in the last 2 s
+  topomap_self_reference_s: 5    # map A reference: median of the 5 s before those
+  topomap_self_range_db: 5       # map A color scale: -5 to +5 dB
+  topomap_channel_range_db: 8    # map B color scale: -8 to +8 dB
+  topomap_resolution: 64         # grid points across the head

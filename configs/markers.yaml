@@ -1,0 +1,13 @@
+# Optional LSL marker streams. Change these names and codes to match your task.
+stream_name: th-bp-markers
+app_stream_name: th-bp-app-markers
+
+codes:
+  100: fixation cross
+  11: left hand start
+  111: left hand end
+  21: right hand start
+  121: right hand end
+  31: rest start
+  131: rest end
+  200: break
